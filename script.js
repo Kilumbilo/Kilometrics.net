@@ -74,6 +74,46 @@ function openTab(evt, tabName) {
 }
 
 // --- Calculator Logic ---
+// Analytics state lives only for this page visit; no input values are sent to GA4.
+const lastCalculationEvents = new Map();
+let sectionCalculationTimer;
+
+function trackCalculationComplete(tab, dimensions, units, mass, sectionType, selection = []) {
+  if (!Number.isFinite(mass) || mass <= 0 ||
+      dimensions.some(value => !Number.isFinite(value) || value <= 0)) return;
+  const systems = units.map(unit => {
+    if (["mm", "cm", "m"].includes(unit)) return "metric";
+    if (["in", "ft"].includes(unit)) return "imperial";
+    return null;
+  });
+  if (systems.includes(null)) return;
+  const fingerprint = JSON.stringify([dimensions, units, mass, sectionType, selection]);
+  if (lastCalculationEvents.get(tab) === fingerprint) return;
+
+  // Use the existing tag and its consent handling. Never configure or load another tag.
+  if (typeof window.gtag !== "function" || window["ga-disable-G-WR10K3J137"]) return;
+  let analyticsStorage;
+  for (const command of window.dataLayer || []) {
+    if (command && command[0] === "consent" &&
+        ["default", "update"].includes(command[1]) && command[2] &&
+        Object.prototype.hasOwnProperty.call(command[2], "analytics_storage")) {
+      analyticsStorage = command[2].analytics_storage;
+    }
+  }
+  if (analyticsStorage === "denied") return;
+
+  try {
+    window.gtag("event", "calculation_complete", {
+      calculator_type: tab,
+      steel_section_type: sectionType,
+      unit_system: new Set(systems).size > 1 ? "mixed" : systems[0],
+    });
+    lastCalculationEvents.set(tab, fingerprint);
+  } catch (error) {
+    // Analytics must never interrupt a calculation.
+  }
+}
+
 function calculateMass(tab) {
   if (tab === "flats") {
     // Flats/Sheets
@@ -93,6 +133,8 @@ function calculateMass(tab) {
 
     const volume = widthM * depthM * lengthM;
     setResults("flats", volume, density);
+    trackCalculationComplete("flats", [width, depth, length],
+      [widthUnit, depthUnit, lengthUnit], volume * density, "flat_sheet", [material]);
   } else if (tab === "bars") {
     // Solid Bars
     const material = document.getElementById("material-bars").value;
@@ -125,6 +167,8 @@ function calculateMass(tab) {
         volume = sizeM * sizeM * lengthM;
     }
     setResults("bars", volume, density);
+    trackCalculationComplete("bars", [size, length], [sizeUnit, lengthUnit],
+      volume * density, form, [material]);
   } else if (tab === "sections") {
     // Handled by initCalculator listeners
     document.getElementById("resultKg-sections").textContent = "Select a section to view kg/m";
@@ -534,6 +578,7 @@ function initCalculator() {
   populateShapeDropdown();
 
   shapeSelect.addEventListener("change", () => {
+    clearTimeout(sectionCalculationTimer);
     const shape = shapeSelect.value;
     designationSelect.innerHTML = '<option value="">-- Select Designation --</option>';
     if (resultKg) resultKg.textContent = "-";
@@ -561,13 +606,23 @@ function initCalculator() {
     }
   });
 
-  designationSelect.addEventListener("change", () => {
+  designationSelect.addEventListener("change", event => {
+    clearTimeout(sectionCalculationTimer);
     const shape = shapeSelect.value;
     const designation = designationSelect.value;
     if (shape && designation && dataset[shape]) {
       const selected = dataset[shape].designations.find(d => d.name === designation);
       if (selected && resultKg) {
         resultKg.textContent = selected.weight + " kg/m";
+        // A settled user selection is the completion action for this automatic calculator.
+        if (event.isTrusted) {
+          sectionCalculationTimer = setTimeout(() => {
+            if (shapeSelect.value === shape && designationSelect.value === designation) {
+              trackCalculationComplete("sections", [], ["m"], selected.weight,
+                shape, [designation]);
+            }
+          }, 1000);
+        }
       }
     }
   });
