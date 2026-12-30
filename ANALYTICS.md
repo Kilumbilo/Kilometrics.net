@@ -144,3 +144,504 @@ Next, when browser access is restored:
 The three existing mocked calculator/analytics tests passed during the
 homepage-link work. They do not verify real GA4 collection. This verification
 record introduces no application, tracking configuration, or SEO changes.
+
+## Glossary SEO Phase 1 - 30 December 2026
+
+Status: implemented locally for review; not deployed. This existing analytics
+and search-audit document holds the SEO record; no dedicated SEO document or
+local translation resources exist in this checkout.
+
+### Search Console baseline
+
+User-supplied evidence for 29 September - 28 December 2026, glossary page:
+460 impressions, 0 clicks (0% CTR). Query rows are a subset of page impressions.
+
+| Keyword | Impressions | Average position |
+| --- | ---: | ---: |
+| Steel sections | 293 | 57.2 |
+| Hot rolled sections | 23 | 71.5 |
+| Steel section | 22 | 47.6 |
+| Steel section index | 19 | 60.3 |
+| Steel section sizes | 7 | 5.6 |
+| Structural steel sections | 5 | 8.8 |
+
+### Changes
+
+Only `glossary/glossary.html` application content changed:
+
+- Title: Steel Sections – Sizes, Types & Mass Tables | Kilometrics
+- Description: Explore steel section types, sizes and mass tables, including hot rolled, cold-formed and hollow sections. A free reference for construction professionals.
+- Open Graph, Twitter and CollectionPage JSON-LD title/description match.
+- H1: Steel Sections and Mass Tables. Introduction explains the section index,
+  sizes and typical mass lookup for quantity surveyors, engineers, fabricators
+  and construction professionals, with costing and planning use cases.
+- Heading hierarchy: one H1; 23 profile H2s with table H3s; contact H2 with two
+  H3s. Page-scoped CSS mirrors the previous heading styles and mobile breakpoint
+  so the semantic changes retain the existing typography.
+- URLs, anchors, canonical, existing language configuration, steel data, mass
+  tables, calculator code, GA4 and interaction scripts remain unchanged.
+
+### Multilingual behaviour
+
+`lang-detect.js` redirects consenting visitors to Google Translate using the
+current English page as its source. It supports 45 language codes including
+English; there are no maintained per-language glossary strings, translated HTML
+pages or hreflang tags to update. The revised source copy feeds the existing
+translation service. No changes to language detection or URLs were needed.
+Automated VM checks cover all supported codes, English/unsupported bypass,
+regional fallbacks (fr-CA, zh-HK), dismissal persistence, translated-host loop
+prevention and preservation of the glossary URL and fragment. These checks
+verify routing, not the external service's translated wording or metadata.
+
+### Local verification
+
+- `node --test tests/calculation-analytics.test.cjs`: 3 passed, 0 failed.
+- `node --check script.js` and `node --check lang-detect.js`: passed.
+- HTML parser checks: requested title/description and matching social/schema
+  fields; valid JSON-LD; one H1, 24 H2s and 25 H3s with no skipped levels.
+- Compared with the original file: every table, card button, executable script,
+  element ID, anchor href, linked resource and canonical URL is unchanged.
+  No hreflang tags existed before this change; none were added.
+- Reviewed scoped heading rules against `style.css`, including the 768px
+  breakpoint. No browser screenshot/computed-style or live Google Translate
+  inspection was performed; desktop/mobile rendering and translation wording
+  remain manual review items before deployment.
+
+### Unrelated findings left unchanged
+
+- Some profile/fastener tips reuse a solid-round-bar mass formula, including
+  hollow profiles and bolts/nuts; technical review is needed separately.
+- Existing markup includes anchors nested inside card buttons, an out-of-table
+  bolts caption and an unclosed footer list on the first profile card.
+- The index section's `aria-describedby` references no existing element ID.
+- The introduction's existing follow-up text mentions a search function, but
+  no glossary search control was found in the page.
+
+No Phase 2/3 work, new pages, deployment, push or tracking changes were made.
+Search performance after release must be assessed separately; these local
+checks do not establish ranking or click improvements.
+
+## Glossary SEO Phase 2 - 30 December 2026
+
+Status: completed locally for review; not deployed. Builds on the uncommitted
+Phase 1 changes above. The Search Console baseline remains unchanged.
+
+### Content review and changes
+
+Reviewed all 23 existing cards. Changed only their H2 text, first descriptive
+paragraph and existing Tip text; retained the paragraph count, emphasis wrappers,
+card order and every table. Phase 1 metadata, H1, introduction and heading CSS
+remain byte-for-byte unchanged. No new links, entries or calculator integration.
+
+- I-sections: explain web/flange geometry, tapered faces and nominal size/mass
+  notation; avoid presenting the table as a verified taper-flange catalogue.
+- H-sections and piles: introduce UC and UBP terminology, distinguish framing
+  from foundation use, and remove unsupported performance promises.
+- Channels: distinguish tapered hot rolled channels from PFC; explain the
+  nominal mass component of the listed three-part notation.
+- Equal/unequal hot rolled angles: define EA/UA, legs and thickness; remove
+  the former implication that equal legs provide uniform strength in all axes.
+- Flat, square and round bars: distinguish solid cross-sections and define
+  width/thickness, side length or diameter as appropriate.
+- Sheet/plate: classify as flat products and explain kg/m². Slabs are explicitly
+  semi-finished mill feedstock, not finished sections or concrete floor slabs.
+- All seven cold-formed open profiles: distinguish plain/lipped channels,
+  zeds, lipped angles, top hats and equal/unequal plain angles. Define the
+  listed dimension order without claiming manufacturer interchangeability.
+- SHS/CHS/RHS: expand common names, explain outside dimensions and wall
+  thickness, and distinguish hollow sections from solid bars and pipe naming.
+  Shape alone does not establish hot-finished versus cold-formed production.
+- Bolts/nuts: identify fasteners, explain metric thread diameter and mass per
+  100 pieces, and note that bolt length/product form is also required.
+- Corrected in-scope explanatory tips: linear products use length in metres
+  times kg/m; sheet, plate and slabs use area in square metres times kg/m².
+  Replaced the inappropriate round-bar formula on hollow/cold-formed profiles
+  and fasteners. These are prose changes only, not calculator changes.
+
+Priority search terms occur in context: steel sections, hot rolled steel
+sections, steel section sizes, structural steel sections and standard open steel
+sections. Abbreviations are expanded in ordinary visible English text for the
+existing Google Translate source flow. No hidden keyword text or new technical
+specifications, grades, capacities or table values were introduced.
+
+### Technical references and evidence map
+
+Consulted on 30 December 2026. These references support terminology, geometry,
+applications and designation conventions; they do NOT validate every existing
+mass-table row. Product-specific grade/strength claims were not transferred.
+
+| Reference | Review coverage |
+| --- | --- |
+| [ArcelorMittal section range](https://sections.arcelormittal.com/products_and_solutions/products_range/EN) | I/H families, tapered versus parallel flanges, channel/angle and merchant-bar classification. |
+| [British Steel section range](https://www.britishsteel.co.uk/what-we-do/construction-steel/sections-product-range/) | UB, UC, UBP, PFC and EA/UA names and serial-size conventions. |
+| [ArcelorMittal Orange Book: dimensions](https://orangebook.arcelormittal.com/index.php/explanatory-notes/long-products/dimensions-of-sections) | Dimensions versus nominal serial size and tabulated section mass. |
+| [SCI/BCSA steel construction products](https://steelconstruction.info/topics/design/steel-construction-products/) | Flat and fabricated products, cold-forming, edge lips, secondary steelwork and hollow-section processes. |
+| [Tubecon cold-formed channels](https://tubecon.co.za/technicalinfo/tubeconwikisub/ColdFormedChannels) | Press braking/roll forming, open channels, zeds and purlin applications. |
+| [Macsteel cold-formed catalogue, p. 7](https://staging.macsteel.co.za/wp-content/uploads/2023/06/macsteel-trading-catalogue-2025.pdf#page=7) | Lipped channel/angle dimension and kg/m conventions; supplier-specific ranges. |
+| [Tubecon top hats](https://tubecon.co.za/technicalinfo/tubeconwikisub/ColdFormedTopHatSection) | Profile geometry, roof/frame uses and varying manufacturer dimensions. |
+| [ArcelorMittal 2022 annual report: key steel products](https://annualreview2022.arcelormittal.com/media/djnay3ac/arcelor-mittal-annual-report-2022.pdf) | Slabs as semi-finished feedstock; sheet/plate product uses. |
+| [Macsteel square-bar data sheet](https://shop.macsteel.co.za/specsheets/SB_CQ_0004.pdf) and [ArcelorMittal SA rounds/squares](https://arcelormittalsa.com/Products/Longsteelproducts/RoundsSquares.aspx) | Solid bars, dimension conventions and fabrication/engineering applications. SA rounds/squares was available as a search-index extract; direct page access failed. |
+| [Tata Steel Hybox technical guide](https://www.tatasteeluk.com/sites/default/files/pimcore_doc/tata-steel-uk-hybox-technical-guide-en.pdf) and [structural hollow sections](https://www.tatasteeluk.com/en-US/construction/products/tube/structural-hollow-sections) | SHS/CHS/RHS, outside dimensions and thickness, construction/mechanical applications. |
+| [Bolts.co.uk metric dimensions](https://www.bolts.co.uk/guides-and-tips/nuts-and-bolts/metric-bolts-key-dimensions/) and [RS metric fastener guide](https://uk.rs-online.com/web/content/discrete-manufacturing/quality-inspection/measurement-metrology/guide-to-metric-bolt-sizes) | Nominal metric thread diameter, bolt length and complete fastener sizing. |
+
+### T-section investigation - not implemented
+
+T-sections are a relevant future glossary candidate, but two families must be
+kept distinct. ArcelorMittal lists directly hot rolled equal-flange tees to
+EN 10055. The Steel for Life Blue Book separately lists tees split from UB and
+UC parent sections. A split tee should not be described as a directly rolled
+tee, and neither should be treated as a cold-formed top hat.
+
+Evidence: [ArcelorMittal equal-flange tee product](https://e-steel.arcelormittal.com/DE/en/Bar/Steel/Steel-Tee-Section/p/000000000002002544)
+and [Steel for Life Blue Book, tee families](https://www.steelforlifebluebook.co.uk/).
+These establish the product families, not confirmed South African stock or a
+mass dataset suitable for this site. Recommendation: include only after the
+following data has been sourced and reviewed, in a separately authorised task.
+
+1. Decide the market, supplier and family: directly rolled equal/unequal tee
+   versus split UB/UC. Confirm local availability and naming conventions.
+2. Obtain a dated manufacturer catalogue with explicit size designation,
+   dimension drawing, depth, flange width, web/flange thickness, radii and kg/m.
+3. Identify applicable dimensional tolerances, material specification/grade
+   and source edition; document whether dimensions are nominal or actual.
+4. For split tees, identify the parent section and finished cut geometry,
+   cutting allowance and manufacturer mass. Do not populate mass by simply
+   halving a parent beam value without supporting data.
+5. Retain row-level provenance and independently check units, masses and any
+   section properties before publication. Obtain reuse permission if needed.
+
+No T-section card, anchor, navigation item, mass values or calculator option
+has been added. No design-capacity data is proposed in this content task.
+
+### Verification
+
+- `node --test tests/calculation-analytics.test.cjs`: 3 passed, 0 failed.
+- `node --check script.js` and `node --check lang-detect.js`: passed.
+- Parsed and compared against a snapshot of the local Phase 1 file: all 23
+  entries updated; identical HTML element structure and attributes, heading
+  levels, tables, card buttons, form, contact section, scripts, links and IDs.
+  The complete head (metadata, canonical, social tags, JSON-LD and scoped CSS),
+  main H1, introduction and existing language configuration are unchanged.
+- VM checks passed for all 45 supported language codes, regional fallbacks,
+  English/unsupported bypass, dismissal, translated-host guard and original
+  glossary URL/fragment preservation. No language resources exist to edit.
+- `git diff --check`: passed. Only glossary HTML and this document modified.
+- No browser visual inspection or external translated-output review performed.
+  Text may wrap differently; CSS, layout rules and interactive code are intact.
+  Live Google Translate wording cannot be guaranteed by routing tests; have
+  technical readers review translated terminology where needed before release.
+
+### Outstanding findings - left unchanged
+
+- Catalogue provenance is missing for existing tables. The taper-flange card
+  includes 127 x 76 x 13, which British Steel also lists in its UB range; its
+  flange classification needs supplier validation. Do not infer geometry from
+  that designation alone. Other rows were not certified by this prose review.
+- SHS rows show three dimensions while the existing column header suggests
+  size by thickness; table headings/data were preserved as requested.
+- Bolt mass rows lack bolt length/product standard; their values cannot be
+  validated from diameter alone. No mass values were replaced.
+- Cold-formed dimensional conventions, bend radii and material grades are not
+  established by the current tables; manufacturer drawings remain necessary.
+- The Phase 1 markup/accessibility/search-control findings remain open.
+  The former mismatched explanatory formula tips are resolved by Phase 2.
+
+No deployment, push, calculator links (Task 3), calculator edits, GA4 changes or
+mailing list changes were performed. Review of technical table provenance and
+manual desktop/mobile/translated output remains separate from local checks.
+
+## Glossary SEO Phase 3 - 30 December 2026
+
+Status: implemented locally for review; not deployed. Preserves the locally
+completed Phase 1 and Phase 2 changes and the Search Console baseline above.
+
+### Changes and destination behaviour
+
+Inspected all 23 glossary entries against the actual homepage forms,
+`script.js`, external `dataset.json` and embedded fallback data. Added 22
+ordinary internal anchors, with descriptive labels and short selection
+instructions, inside the existing Tip paragraphs. No new paragraph/card,
+CSS, scripts, handlers, metadata or existing prose was changed.
+
+Every new link uses `/#calculator-widget-home`: the canonical homepage path
+plus the existing visible widget fragment. No `index.html` URLs or query
+parameters. This destination opens the default Flats/Sheets tab; instructions
+explicitly identify the tab and family the visitor must select. Hidden tab
+fragments such as `/#steel_section` do not activate a tab and were not used.
+
+The Sections calculator returns mass per metre, not total mass for a supplied
+length. Its 16 link labels therefore say "mass per metre". Four rectangular
+products use the dimension-based Flats/Sheets calculator, which takes Width,
+Depth (used as thickness) and Length. Solid round/square bars use Solid Bars.
+Existing Mild Steel defaults remain unchanged. Links and instructions are
+plain source-page English compatible with the unchanged Google Translate flow.
+No custom translation resources, routing or language selection was introduced.
+
+All links: [homepage calculator widget](https://kilometrics.net/#calculator-widget-home).
+The mapping below identifies the manual selection after opening that widget;
+there is no automatic tab or family selection.
+
+| Glossary entry | Existing calculator / manual family selection | Link label |
+| --- | --- | --- |
+| I-Sections (Taper Flange) | Sections / I-Section Taper Flange | Calculate I-section mass per metre |
+| H-Sections (Parallel Flange) | Sections / H-Section Parallel Flange | Calculate H-section mass per metre |
+| H-Section Bearing Piles | Sections / H-Section Piles | Calculate H-pile mass per metre |
+| Hot Rolled Channel Sections | Sections / Channels | Calculate steel channel mass per metre |
+| Hot Rolled Equal Angles (EA) | Sections / Angles Equal | Calculate equal angle mass per metre |
+| Hot Rolled Unequal Angles (UA) | Sections / Angles Unequal | Calculate unequal angle mass per metre |
+| Flat Bars | Flats/Sheets (dimensions) | Calculate flat bar mass |
+| Hot Rolled Sheet and Flat Products | Flats/Sheets (dimensions) | Calculate hot rolled sheet mass |
+| Steel Plates | Flats/Sheets (dimensions) | Calculate steel plate mass |
+| Steel Slabs (Semi-Finished Products) | Flats/Sheets (dimensions) | Calculate steel slab mass |
+| Square Bars | Solid Bars / Square Bar | Calculate square bar mass |
+| Round Bars | Solid Bars / Round Bar | Calculate round bar mass |
+| Lipped Channels (Cold-Formed) | Sections / Lipped Channels | Calculate lipped channel mass per metre |
+| Lipped Zeds (Cold-Formed) | Sections / Lipped Zeds | Calculate lipped Z-section mass per metre |
+| Lipped Angles (Cold-Formed) | Sections / Lipped Angles | Calculate lipped angle mass per metre |
+| Cold-Formed Channels (Plain) | Sections / Cold Formed Channels | Calculate cold-formed channel mass per metre |
+| Top Hats (Cold-Formed) | Sections / Top Hats | Calculate top hat section mass per metre |
+| Cold-Formed Angles (Equal Legs) | Sections / Cold Formed Angles Equal | Calculate cold-formed equal angle mass per metre |
+| Cold-Formed Angles (Unequal Legs) | Sections / Cold Formed Angles Unequal | Calculate cold-formed unequal angle mass per metre |
+| Square Hollow Sections (SHS) | Sections / Hollow Section Square | Calculate square hollow section mass per metre |
+| Circular Hollow Sections (CHS) | Sections / Hollow Section Round | Calculate circular hollow section mass per metre |
+| Rectangular Hollow Sections (RHS) | Sections / Hollow Section Rectangular | Calculate rectangular hollow section mass per metre |
+| Hexagon Head Bolts and Nuts | No appropriate working mass-calculator route | No link added |
+
+### Preselection requirement - reported, not implemented
+
+Current initialization clicks `defaultOpen` (Flats/Sheets). The application
+has no URL hash/query reader for tab, bar shape or section family selection.
+`openTab()` is invoked by the existing tab buttons, while `initCalculator()`
+reacts to dropdown changes. A fragment alone cannot set either dropdown or
+open a hidden tab. Passing invented query parameters would not work.
+
+A future change would need validated URL-to-tab/family handling, integration
+with asynchronous dataset loading, tab activation and dropdown initialization,
+and suitable fallback behaviour. That would be new calculator functionality;
+it has not been implemented in this phase. No generated link claims to
+preselect a family.
+
+### Unsupported/misleading routes deliberately omitted
+
+Bolts and nuts are present in the dataset, but their numbers are per-piece
+mass while the Sections renderer appends `kg/m` to all results. No fastener
+calculator link was added. Supporting fastener mass needs correct unit-aware
+rendering and a clearly defined quantity/product specification first.
+
+Hot rolled sheet, plates and slabs have a similar kg/m² versus kg/m labelling
+conflict in the Sections dataset/renderer. Their links instead use the
+existing Flats/Sheets volume/density calculator and require all dimensions.
+No table values, unit logic, dataset entries or calculator code were changed.
+
+### Verification
+
+- `node --test tests/calculation-analytics.test.cjs`: all 3 passed.
+- `node --check script.js` and `node --check lang-detect.js`: passed.
+- Tested each of the 22 added link URLs through a temporary local HTTP server:
+  homepage returned HTTP 200, fragment resolves to exactly one existing visible
+  calculator wrapper, required tabs/options exist and dataset requests succeed.
+  The temporary server was closed after testing; no production requests needed.
+- Exercised the unchanged calculator code in a Node VM with a mocked DOM:
+  all 22 mappings work with external data. Selected every designation in all
+  16 mapped Sections families and checked the displayed value/unit against
+  that existing dataset. Verified Square Bar and Round Bar samples (10 mm,
+  1 m long) return 0.785 kg and 0.617 kg, and each Flats/Sheets route returns
+  78.500 kg for a 1000 by 10 by 1000 mm mild-steel sample.
+- Repeated mapping checks with fallback data: 21 routes work; the existing
+  fallback omits I-Section Taper Flange. Its link requires successful external
+  dataset loading. The missing fallback family is reported below, not added.
+- Removing exactly the 22 new anchor/instruction suffixes restores the local
+  Phase 2 HTML byte-for-byte. Existing title, description, H1, headings,
+  technical descriptions, tips, mass tables, anchors, CSS, scripts, form and
+  other links are preserved. The bolts/nuts card is unchanged.
+- `git diff --check`: passed. Modified files remain `glossary/glossary.html`
+  and `ANALYTICS.md`; no calculator, tracking or translation files changed.
+- HTTP/DOM and VM checks verify local targets and manual selection paths,
+  not real browser clicks or visual rendering. No browser screenshot/mobile
+  review or live translated-output review was performed. Existing typography
+  and layout rules are untouched; added inline text may change line wrapping.
+
+### Outstanding issues - no unrelated fixes
+
+- Automatic tab/family preselection requires new functionality as detailed above.
+- Fasteners lack an appropriate correctly labelled calculator route. Their
+  data also lacks bolt length/product provenance, as recorded in Phase 2.
+- The existing Sections renderer uses kg/m for sheet/plate/slab kg/m² values
+  and bolt/nut per-piece values. This phase avoids those misleading routes.
+- Embedded fallback data lacks I-Section Taper Flange, although the external
+  dataset supports it. The I-section link works in the normal HTTP/data-loaded
+  path but cannot guarantee that family when the dataset request fails.
+- Existing hot rolled angle cards reuse `cold-formed-angles-equal` and
+  `cold-formed-angles-unequal` IDs also used by later cold-formed cards.
+  The index's `#angles-equal` and `#angles-unequal` targets are consequently
+  missing. Duplicate/missing anchors also exist on the homepage. New links
+  target the unique calculator wrapper and do not depend on those card IDs.
+- Technical data provenance and other markup/accessibility issues from earlier
+  phases remain open. No performance/ranking improvement is claimed by tests.
+
+No deployment, push, new calculator functionality, GA4 change, mailing list
+change, translation change, mass-table edit or unrelated repair was performed.
+
+## Glossary index and card navigation - 30 December 2026
+
+Status: implemented and tested locally; not deployed. Builds on all three SEO
+phases above. This section supersedes the earlier glossary duplicate-anchor
+finding; the equivalent homepage card-ID issue remains outside this task.
+
+### Changes
+
+- `glossary/glossary.html`: corrected the hot rolled angle header IDs to
+  `angles-equal` and `angles-unequal`. All 23 existing index fragments now map
+  one-to-one to unique glossary cards. The two cold-formed angle IDs remain
+  unchanged and now identify only their intended cold-formed cards.
+- `script.js`: added `initGlossaryNavigation`, enabled only when the glossary
+  `#index` exists, after the existing accordion click handlers are installed.
+  Fragment navigation calls the existing header click handler only if the
+  target is closed. This preserves the current one-open-card behaviour,
+  display changes, plus-icon rotation and CSS animations. No second expansion
+  implementation or changes to the existing accordion handler were introduced.
+- Index links retain their existing hrefs. Plain primary clicks use native
+  `location.hash` history; reselecting the same fragment reopens a manually
+  closed card or leaves an already-open card open without an extra history entry.
+  Ctrl/Cmd/Shift/Alt and non-primary clicks retain native browser handling.
+- Initial page load and `hashchange` (including Back/Forward) open the matching
+  card. After expansion, the card wrapper scrolls smoothly into view on both
+  axes on the next animation frame. A stale queued scroll cannot select a
+  different card after rapid fragment changes.
+- Returning to the empty fragment restores the default collapsed state.
+  Initial missing, unknown, non-card or malformed fragments open no cards;
+  non-card hashes retain their ordinary navigation and do not select a card.
+- Prevented the glossary header's existing nested `href="#"` label from
+  clearing the current fragment when the user manually toggles a card. Manual
+  header toggling remains available and does not rewrite the selected fragment.
+- `tests/glossary-navigation.test.cjs`: regression coverage uses the real
+  DOMContentLoaded accordion handler with a mocked DOM, browser history and
+  animation-frame queue. No browser automation dependencies were added.
+
+### Verification
+
+`node --test tests/*.test.cjs`: 10 tests passed (3 existing calculator/analytics
+checks and 7 new navigation tests). New coverage includes all 23 direct-load
+fragments, all 23 index selections, repeated/already-open selections, reopening
+manually closed cards, backward/forward traversal through all entries and the
+unfragmented index, decoded/malformed/unknown hashes, modified clicks, header
+label behaviour, rapid navigation and unchanged non-glossary manual toggling.
+`node --check script.js` and `git diff --check` passed.
+
+Real Chrome UI checks used a temporary localhost HTTP server:
+
+- Desktop window: default collapsed index; selecting Channels updated the URL
+  to `#channels`, expanded its description/table, rotated the plus to a cross
+  and scrolled the card into view horizontally. Back restored the unfragmented
+  collapsed index; Forward reopened Channels.
+- Mobile emulation: Chrome iPhone 16 viewport, 393 by 852 CSS pixels. Repeated
+  index selection of the already-open Channels fragment kept it open and
+  scrolled its header/content into view vertically.
+- Direct URL and reload of `#cold-formed-angles-equal` expanded the correct
+  cold-formed card, distinct from the corrected hot rolled angle target.
+  Mobile Back/Forward switched between Channels and that cold-formed angle
+  card with matching fragments and visible content.
+- Accessibility-tree and screenshot checks confirmed visible expanded content
+  and the existing desktop/mobile layouts. This was Chrome device emulation,
+  not physical-device testing; exhaustive 23-entry coverage is automated.
+- Closed the test tab, closed DevTools and stopped the temporary HTTP server.
+
+Byte comparison against the local Phase 3 HTML confirms that only the two
+angle IDs changed: technical content, calculator links, metadata, layout and
+styles are unchanged. Removing the new helper and its initialization call
+restores the previous shared `script.js` exactly. Calculator logic, GA4,
+translation and mailing list functionality were not edited.
+
+### Outstanding issues
+
+The homepage's duplicate angle IDs and earlier technical-data/markup findings
+remain unchanged. Browser testing also encountered Chrome's optional local
+DevTools-discovery JSON request returning 404; it is not required for site
+navigation and no file was added. No deployment or push was performed.
+
+## Approved site metadata alignment - 30 December 2026
+
+Status: implemented locally for review; not deployed. Applied only the approved
+metadata wording to Homepage, About, Privacy and Terms. The previously optimised
+glossary file, its metadata and its existing navigation changes are untouched.
+
+### Final metadata
+
+| Page | Title | Meta description |
+| --- | --- | --- |
+| Homepage | Steel Mass Calculator – Bars, Plates & Sections &#124; Kilometrics | Estimate steel mass from dimensions for flat products and solid bars, or look up section mass per metre. Free tools and reference tables from Kilometrics. |
+| About | About Kilometrics &#124; Steel Mass Tools & Reference Tables | Learn about Kilometrics, a free resource for steel mass calculations and section tables for quantity surveyors, engineers, fabricators and builders. |
+| Privacy | Privacy Policy &#124; Kilometrics | Read how Kilometrics uses cookies, analytics and third-party services, and find privacy information and contact details. |
+| Terms | Terms and Conditions &#124; Kilometrics | Read the terms for using Kilometrics, including reference-only calculations, content use, third-party links, disclaimers and limitations of liability. |
+
+Each page's Open Graph and Twitter title/description now matches its HTML
+metadata. Relevant WebPage/AboutPage JSON-LD names and descriptions also match.
+The homepage WebApplication is named "Kilometrics Steel Mass Calculator" and
+uses the revised homepage description. WebSite name, schema types, URLs,
+canonical tags, Open Graph types, existing images and other properties remain
+unchanged. No new images or dependencies were introduced.
+
+### Heading semantics with identical visible wording
+
+On the four updated pages only, the contact-section "Kilometrics" heading is
+now H2 instead of a second H1; its "Get In Touch" and "Stay connected" labels
+are H3 instead of H5. Main headings, subtitles and all body wording remain
+unchanged, including the homepage's "Kilometrics" main H1 and its existing
+subtitle. This does not apply the audit's proposed visible heading rewrites.
+
+`style.css` extends the two existing `#contact h1` selectors to
+`#contact :is(h1, h2)` (including the mobile breakpoint) and the existing
+`#contact h5` selector to `#contact :is(h3, h5)`. All declarations, style values,
+selector specificity, ordering and responsive breakpoints remain unchanged.
+The original tags still match, preserving compatibility with existing pages.
+No layout, typography, colour, animation or interaction values were changed.
+
+Files changed by this task: `index.html`, `about/about.html`,
+`privacy/privacy.html`, `terms/terms.html`, `style.css`, `ANALYTICS.md`.
+Earlier uncommitted glossary, script and navigation-test changes were preserved.
+
+### Verification
+
+- `node --test tests/*.test.cjs`: 10 passed, 0 failed, including the existing
+  calculator/analytics and glossary navigation tests.
+- `node --check script.js` and `node --check lang-detect.js`: passed.
+- Parsed all four updated pages: exact approved titles/descriptions, matching
+  social metadata, valid and aligned JSON-LD, and one remaining H1 per page.
+- Compared against a pre-change snapshot: complete body markup is identical
+  except the three contact heading tags per page. All visible words, forms,
+  calculator markup, tables, links, IDs and executable scripts are unchanged.
+- Confirmed all five canonical tags unchanged. Glossary HTML, `script.js`,
+  `lang-detect.js` and `dataset.json` are byte-identical to their pre-task state.
+- Verified CSS differs only by the three selector extensions above; no style
+  declarations or breakpoint values changed.
+- Chrome before/after screenshot review of the shared contact headings on the
+  homepage: desktop and iPhone 16 emulation at 393 by 852 CSS pixels matched
+  in size, spacing, typography and layout. A hard refresh was needed to clear
+  cached CSS during the local check. No physical-device or exhaustive browser
+  matrix testing was performed; all four pages share the verified rules.
+- Used a temporary localhost server with a pre-change HTML snapshot for the
+  comparison; closed the comparison tab/DevTools and stopped the server.
+  Removed temporary comparison data afterwards.
+- `git -c core.whitespace=cr-at-eol diff --check`: passed. Privacy and Terms
+  already have CRLF line endings committed in Git; this check recognises those
+  existing endings instead of reporting carriage returns as trailing spaces.
+  Their original line endings were preserved.
+
+### Separate outstanding tasks - documented only
+
+1. **Privacy policy accuracy:** reconcile the claim that Kilometrics does not
+   directly collect or solicit personal identification data with the mailing
+   list's email field and submission to a Google Apps Script endpoint. Review
+   and document the actual data flow and practices before proposing policy
+   wording. No policy body text, form or submission code changed here.
+2. **About page accuracy:** correct the description of bespoke hollow-section
+   calculations by material/dimensions; current hollow-section functionality
+   is a predefined designation lookup. Review precision/structural-use claims
+   against actual supported capabilities. No About body text changed here.
+3. **Missing glossary search:** the glossary says "use the search function"
+   but has no search/filter control. Decide separately whether to correct that
+   sentence or implement search. Neither action is part of this metadata task.
+
+Other previously recorded data, anchor and markup findings remain open unless
+explicitly resolved by an earlier entry. No deployment, push, calculator/form
+logic, analytics or translation changes were performed.

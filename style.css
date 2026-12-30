@@ -152,7 +152,7 @@ nav .menu div:hover {
 #about h1,
 #terms h1,
 #privacy h1,
-#contact h1 {
+#contact :is(h1, h2) {
   font-family: "arvo", cursive;
   font-size: 3rem;
   margin-bottom: 1rem;
@@ -366,7 +366,7 @@ tr:nth-child(odd) {
   color: #ebe8e8;
 }
 
-#contact h5 {
+#contact :is(h3, h5) {
   font-size: 0.7rem;
   font-weight: 200;
   margin-bottom: 1rem;
@@ -503,7 +503,7 @@ tr:nth-child(odd) {
   #about h1,
   #terms h1,
   #privacy h1,
-  #contact h1 {
+  #contact :is(h1, h2) {
     font-size: 2.5rem;
   }
 

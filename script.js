@@ -715,6 +715,65 @@ function initSignupForm() {
     });
 }
 
+// Glossary fragments reuse the existing accordion click handler and its animation.
+function initGlossaryNavigation(cardHeaders) {
+    const index = document.getElementById("index");
+    if (!index) return;
+
+    const headersById = new Map(Array.from(cardHeaders, header => [header.id, header]));
+    function openFragment() {
+        if (!window.location.hash) {
+            // Back to the unfragmented index restores its default collapsed state.
+            cardHeaders.forEach(header => {
+                if (header.classList.contains("active")) header.click();
+            });
+            return;
+        }
+
+        const header = headersById.get(decodeFragment());
+        if (!header) return;
+
+        // A repeated index selection must not toggle an already open card closed.
+        if (!header.classList.contains("active")) header.click();
+        requestAnimationFrame(() => {
+            if (headersById.get(decodeFragment()) === header && header.classList.contains("active")) {
+                header.parentElement.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" });
+            }
+        });
+    }
+
+    function decodeFragment(hash = window.location.hash) {
+        try {
+            return decodeURIComponent(hash.slice(1));
+        } catch (error) {
+            return "";
+        }
+    }
+
+    index.querySelectorAll('.grid-container a[href^="#"]').forEach(link => {
+        link.addEventListener("click", event => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (!headersById.has(decodeFragment(link.hash))) return;
+            event.preventDefault();
+            if (window.location.hash === link.hash) {
+                openFragment();
+            } else {
+                // Native fragment navigation creates a normal back/forward history entry.
+                window.location.hash = link.hash;
+            }
+        });
+    });
+
+    cardHeaders.forEach(header => {
+        header.addEventListener("click", event => {
+            // Existing label anchors must not clear the fragment after toggling.
+            if (event.target.closest('a[href="#"]')) event.preventDefault();
+        });
+    });
+    window.addEventListener("hashchange", openFragment);
+    openFragment();
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     updateYear();
     
@@ -771,6 +830,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
+    initGlossaryNavigation(cardHeaders);
 });
 
 //hiding email from bots
