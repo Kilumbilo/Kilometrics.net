@@ -645,3 +645,414 @@ Earlier uncommitted glossary, script and navigation-test changes were preserved.
 Other previously recorded data, anchor and markup findings remain open unless
 explicitly resolved by an earlier entry. No deployment, push, calculator/form
 logic, analytics or translation changes were performed.
+
+## Read-only multilingual SEO audit - 31 December 2026
+
+Status: audit completed; recommendations await approval. Only this documentation
+was edited. No website code, URLs, translation service, language preferences,
+calculator, analytics, forms or deployment were changed.
+
+### Principal conclusion and scope
+
+Kilometrics currently offers visitor-facing translation through Google Translate,
+not 45 maintained, indexable language versions of its website. The implementation
+lists 45 language codes INCLUDING English: 44 non-English translation targets.
+The source HTML and owned canonical URLs remain English on all five pages.
+
+Reviewed the local working tree, live HTTP responses and current Google Search
+Central documentation. Live production is still the older version: its glossary
+H1 is "Index" and its title is "Steel Section Index and Mass Tables | Kilometrics".
+The recent local glossary and metadata improvements have NOT been deployed, as
+requested. Consequently, live proxy tests cannot establish how the unpublished
+revised glossary descriptions will translate.
+
+### Per-page findings
+
+All five local pages load the same `lang-detect.js`, declare `lang="en"`, have
+self-referencing English canonicals and contain no hreflang tags. Live pages
+returned HTTP 200 without redirects, with meta robots `index, follow`, no
+X-Robots-Tag header and no Link-header language alternates.
+
+| Page | English canonical | Initial French proxy result | Source / translation SEO finding |
+| --- | --- | --- | --- |
+| Homepage | https://kilometrics.net/ | HTTP 200; robots none | English source; no owned French version; calculator rendering still needs translated-browser QA. |
+| About | https://kilometrics.net/about/about.html | HTTP 200; robots none | English source; no maintained translated metadata or content. |
+| Glossary | https://kilometrics.net/glossary/glossary.html | HTTP 200; robots none | English source; live proxy uses older glossary, not locally optimised technical descriptions. |
+| Privacy | https://kilometrics.net/privacy/privacy.html | HTTP 200; robots none | English source; translation wording not reviewed; previously recorded policy accuracy task remains open. |
+| Terms | https://kilometrics.net/terms/terms.html | HTTP 200; robots none | English source; translation wording not reviewed; no separate indexable language version. |
+
+### 1. Browser detection and translation flow
+
+The script reads `navigator.language`, falls back to `navigator.userLanguage`
+and then English, trims/lowercases the result, and generally reduces regional
+locales to the primary language. It does NOT inspect the user's ordered
+`navigator.languages` list. English and unsupported languages bypass the prompt.
+
+For a supported non-English locale, `window.confirm` asks whether to translate.
+Only acceptance navigates to Google's translation URL, with `sl=en`, target
+`tl`, and the full encoded current URL including any fragment. This is a
+confirmation-based offer, not unconditional automatic translation. The prompt
+sentence itself is English; only the displayed language name is localised.
+
+Node VM tests exercised every configured code on every page (225 combinations),
+checking both acceptance and dismissal. Expected prompt/redirect/bypass behaviour
+passed, including URL and fragment encoding. This verifies URL generation, not
+successful translation or linguistic correctness in all 44 target languages.
+Legacy-language and missing Intl.DisplayNames fallbacks also passed.
+
+Verified edge cases and limitations:
+
+- `fr-CA` maps to `fr`; `zh-TW` and `zh-HK` map to Traditional Chinese.
+- `zh-Hant` and `zh-MO` incorrectly map to Simplified Chinese under the current
+  broad Chinese fallback; Norwegian `nb-NO` and `nn-NO` are not recognised
+  although the list includes `no`.
+- A preferred supported language later in `navigator.languages` is ignored
+  when the first browser language is English or unsupported.
+- Storage access is not caught. A simulated localStorage SecurityError stops
+  the translation script before it can offer translation. English page content
+  is still present; this is not evidence that the whole site becomes unusable.
+- The loop guard matches only `translate.google.com`. Observed translated views
+  use `kilometrics-net.translate.goog`, which the guard does NOT match. A VM
+  execution using that hostname and a French browser locale prompts again.
+  A real repeated-prompt/redirect loop is a conditional risk, not confirmed:
+  it depends on the proxy's execution of the original script and storage access.
+
+### 2. URL accessibility
+
+Accepted source URLs redirect through `translate.google.com/translate` to
+language-parameter URLs on `kilometrics-net.translate.goog`, for example:
+https://kilometrics-net.translate.goog/glossary/glossary.html?_x_tr_sl=en&_x_tr_tl=fr&_x_tr_hl=en-GB
+
+These are distinct visitor-accessible third-party proxy URLs, not owned,
+maintained language URLs under kilometrics.net. Initial French requests for
+ALL five pages returned HTTP 200. Their accessibility depends on Google's
+proxy and is not guaranteed: subsequent requests encountered HTTP 429.
+No proxy URL was added to the site, canonical configuration or sitemap.
+
+### 3. Crawlability and indexing
+
+Every successful translated proxy response inspected supplied BOTH
+`X-Robots-Tag: none` and `<meta name="robots" content="none">`.
+Google defines `none` as equivalent to `noindex, nofollow`. These proxy views
+therefore instruct search engines not to index them. The HTTP 200 status does
+not override that instruction. This audit did not use Search Console URL
+Inspection and does not claim to have checked Google's actual indexed records.
+
+The English source is accessible and indexable in configuration; indexing is
+not guaranteed. No owned alternative-language pages were found. Google's
+locale-adaptive guidance also explains why language-dependent presentation
+alone does not ensure discovery of all language variants.
+
+Separate unrelated crawl finding: live `/robots.txt` returned 404. The local
+repository instead has `robot.txt` (singular). A missing robots.txt does not by
+itself block crawling, but instructions in that differently named file are not
+the standard robots.txt endpoint. No rename or repair was made. The local
+sitemap contains five English URLs only, no language alternates, and old
+lastmod values (2025-08-11).
+
+### 4. Hreflang
+
+No hreflang annotations were found in any of the five local/live HTML pages,
+the inspected live HTTP Link headers or the local sitemap. This is consistent
+with the absence of maintained language counterparts; it is not a broken
+45-language hreflang implementation waiting for tags alone.
+
+Do NOT add 45 language tags pointing to the same English URL or to these
+noindex proxy views. Hreflang requires real equivalent language pages with
+correct reciprocal and self references. It does not translate content or make
+an otherwise non-indexable URL indexable.
+
+### 5. Canonicals
+
+Each source page has its correct self-referencing English canonical. Successful
+proxy responses retain that English canonical. This is appropriate for the
+present English-source/translation-view arrangement, but it provides no
+independent language indexing. The proxy's robots none is already a decisive
+indexing limitation; changing canonicals alone cannot solve it.
+
+If maintained translated pages are approved later, each should normally have
+its own language-page canonical, not all canonicalise to English. Keep current
+English canonicals and URLs intact until such a separate implementation is
+approved and reviewed.
+
+### 6. Metadata, headings and glossary translation
+
+Successful proxy responses initially retained the English HTML title,
+description, social metadata, primary heading and `html lang="en"`; the target
+language appears in translation parameters. This is an observation of raw
+response HTML, NOT proof of what the browser displays after translation JS.
+There are no maintained per-language titles, descriptions or glossary resources
+in the repository.
+
+No rendered translation quality pass is claimed. Browser interaction testing
+could not proceed: Chrome automation repeatedly reported active user input and
+rejected interaction. The audit did not take over the window, change browser
+language settings, accept prompts or alter stored language preferences.
+Web-reader access to the translation entry URLs also failed, while direct HTTP
+requests succeeded. No other translation provider or bypass was introduced.
+
+Technical terminology such as mass versus weight, tapered versus parallel
+flanges, lipped channels, SHS/RHS/CHS, nominal dimensions and kg/m versus kg/m²
+needs language-specific review by a technical reader. The improved unpublished
+glossary content has not been tested through the production translation proxy.
+
+### 7. Manual language choice and preference persistence
+
+There is no site-owned language selector or language-reset control on any of
+the five pages. The script stores only `kilometrics-lang-prompt-dismissed=true`
+when the visitor declines. That suppresses later prompts across pages on the
+same origin, even if the browser language later changes. A selected target
+language or acceptance preference is not stored by the site.
+
+Successful proxy HTML rewrote the About link to the same proxy with the current
+`_x_tr_tl` parameter, providing evidence that ordinary proxied links can carry
+the target language forward. This does not establish end-to-end navigation,
+manual switching, persistence after closing the browser or all dynamic links.
+Google's own translation controls, if rendered, are external UI; their switching
+and persistence could not be verified. Returning to the English origin, opening
+a fresh direct English link or moving between storage origins is not covered
+by a site-owned language preference.
+
+### 8. Numerical values, units and calculators
+
+For every successful response in the 20-case language sample, all 466 raw table
+cell strings matched its English live source. This is a raw-response preservation
+check, not a rendered proof that translation never changes values or units.
+No `translate="no"` or `notranslate` protections were found in the five local
+pages. Units, designations, numerical tables and abbreviations are not explicitly
+protected by site markup.
+
+The homepage contains 36 static options without explicit value attributes,
+including material, bar-form and unit labels. Calculator logic uses English
+material values as density-map keys and English bar-form names in a switch;
+section dropdowns populated by JavaScript explicitly assign dataset keys as
+option values. If translation changes implicit option values, static selections
+could fail to match the calculator's expected keys. This is a source-level
+fragility, not a confirmed translated-browser malfunction. The translation
+script itself does not edit formulas or dataset numbers.
+
+Existing 10 calculator/analytics/navigation tests passed in the original English
+mocked environment. They do not verify translated DOM values, translated form
+labels, decimal entry, right-to-left layout, output units or live proxy execution.
+The existing sheet/plate/slab and fastener unit-label issues recorded in Phase 3
+must not be misattributed to translation.
+
+### Test record and limits
+
+- Local source: all five HTML pages, shared translation/calculator code,
+  sitemap and robots-file naming inspected without modification.
+- Live English: all five canonical pages HTTP 200, English language declarations,
+  index/follow metadata, matching source canonicals and no language alternates.
+  Shared live translation script matches the local logic (line endings differ).
+- Translation routing: 225 language/page combinations, each exercised for
+  acceptance and dismissal; additional regional, storage and proxy-host cases.
+- Initial French proxy sample: 5/5 HTTP 200, all with robots none and English
+  canonicals. A later 20-case matrix covered fr/af/ar/zh-TW across five pages:
+  8 HTTP 200 and 12 HTTP 429. French Terms succeeded initially but was 429 on
+  repeat. No retry flood or workaround was attempted after rate limiting.
+- All 8 successful matrix responses retained English initial headings,
+  descriptions, all 466 table cells and rewritten language-carrying About links.
+  No Traditional Chinese request in that matrix succeeded.
+- Existing `node --test tests/*.test.cjs`: 10 passed, 0 failed.
+- Live rendered translation, all-language linguistic accuracy, manual selector
+  behaviour, translated calculator functionality and mobile/RTL layout remain
+  UNVERIFIED; they must not be represented as passing tests.
+
+### Recommendations awaiting approval
+
+| Priority | Recommendation | Cost / intended outcome |
+| --- | --- | --- |
+| 1 - visitor functionality | Keep the existing Google Translate service; propose a visible manual language choice/reset, save an explicit target preference with a safe fallback, correct regional mapping and proxy-host guards, and handle blocked storage. | No new translation service; small code changes. Improves visitor control, not multilingual indexing. |
+| 1 - technical correctness | Propose stable explicit option values and narrow translation exclusions for numbers, units, designations and required technical abbreviations; preserve translated explanatory prose. | Small implementation/review effort; reduces dependence on translated label text. Requires translated-browser regression tests before release. |
+| 1 - validation | Complete a manual language QA matrix: French/Afrikaans, Arabic or another RTL language, Simplified and Traditional Chinese, and one Indic language. Check all five pages, internal links, preferences, headings/metadata, calculator inputs/results and mass-table cells. | Free tools; technical/native-reader time is the main cost. Use known English calculation samples for comparison. |
+| 2 - real multilingual SEO | If search demand justifies it, pilot reviewed static translations of Homepage and Glossary in one or two languages, using existing hosting/repository tooling. Keep current English URLs; approve any proposed additional locale URLs separately. | Hosting can stay free/low cost; translation review and keeping versions synchronised are ongoing costs. No need for 44 full language editions initially. |
+| 2 - locale metadata | For approved maintained pages, publish translated titles/descriptions/headings and HTML content, appropriate lang/direction, self canonicals, crawlable language links and reciprocal hreflang plus a deliberate x-default fallback. Include only real language counterparts in the sitemap. | No paid SEO plugin needed; makes owned pages discoverable and eligible for language-specific indexing, without guaranteeing rankings. |
+| 3 - expansion | Expand only with demand and maintenance capacity. Review Privacy/Terms translations after the existing English accuracy tasks, and track translation freshness and technical terminology per locale. | Avoids multiplying inaccurate or stale content across 44 targets. |
+| Separate housekeeping | Review robots.txt naming and sitemap lastmod accuracy in a separately authorised task. | Low effort; no change made by this audit. |
+
+Do not market the current setup as 45 indexable language versions, add hreflang
+for nonexistent counterparts, remove the English canonicals speculatively or
+try to override Google's proxy robots directives. Visitor translation and a
+small set of maintained SEO language pages can coexist if separately approved.
+
+### Primary references
+
+- [Google: managing multilingual sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)
+- [Google: crawling locale-adaptive pages](https://developers.google.com/search/docs/specialty/international/locale-adaptive-pages)
+- [Google: localised versions and hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions)
+- [Google: robots metadata and X-Robots-Tag](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
+
+Audit complete with the test limitations above. Await approval for any code,
+content, language-URL or infrastructure changes. No deployment or push.
+
+## Non-visible multilingual visitor improvements - 31 December 2026
+
+Status: implemented locally for review; not deployed or pushed. Retains the
+existing Google Translate service and confirmation prompt. These changes improve
+visitor translation, not multilingual indexability; no language selector,
+hreflang, dedicated translated page, paid service or dependency was introduced.
+
+### Browser detection, preference and failure handling
+
+`lang-detect.js` now:
+
+- Checks the ordered `navigator.languages` preferences, then the existing
+  browser/legacy language fallbacks. The first supported preference wins;
+  English remains a supported choice and the fallback for unsupported locales.
+- Handles regional variants, underscores and case. Chinese script tags take
+  priority over regions: Hant/TW/HK/MO use zh-TW; explicit Hans uses zh-CN.
+  Norwegian nb/nn resolve to no; legacy iw/in resolve to he/id. The configured
+  list remains 45 codes INCLUDING English, not 45 non-English translations.
+- Retains the original confirmation wording for the initial non-English offer.
+  Acceptance saves `kilometrics-preferred-language`; rejection saves English
+  and preserves compatibility with `kilometrics-lang-prompt-dismissed`.
+  A remembered accepted language is used without repeating the prompt on a
+  different page. A remembered English choice bypasses translation.
+- Uses session storage first when reading preferences, with local storage for
+  persistence across visits. Writes both where available. Invalid preferences
+  are ignored. Old dismissal records continue to keep the site in English.
+  Session preference precedence also permits a more recent session choice to
+  survive a failed local-storage write.
+- Catches storage read/write/getter failures. If both stores are blocked, the
+  page still works and translation can be accepted for that visit; persistence
+  across full document loads cannot be guaranteed without usable storage.
+- Returns immediately on translate.google.com, translate.goog and subdomains
+  ending in .translate.goog, before preference reads or prompts. Translated
+  documents are never deliberately sent back through the proxy.
+- Records a page/language attempt for five minutes in available storage and
+  keeps an in-memory same-document guard. Fragment-only changes share the same
+  attempt signature. Back/refresh after a failed or abandoned attempt therefore
+  leaves English available rather than repeatedly redirecting that page.
+  A different page can still use the saved language, and retries can occur
+  after the cooldown. No source URL or fragment is rewritten by this guard.
+- Skips translation when the browser explicitly reports offline, ignores
+  non-HTTP(S)/invalid URLs and catches blocked confirmation/navigation calls.
+  The English page remains available for those locally detectable failures.
+
+Important limitation: after top-level navigation to Google's external origin,
+Kilometrics cannot inspect that page's HTTP status or automatically recover
+from its 429/error screen. No unreliable CORS probe, paid API, external health
+service or new visible error UI was added. Browser Back provides English, with
+retry suppression as described above. There is no guarantee of persistence
+across origin changes or completely blocked storage. The existing proxy's own
+link rewriting carries target-language parameters while browsing its pages.
+
+### Translation protection and calculator stability
+
+All five HTML pages now provide `translate="no"` plus the recognised
+`notranslate` class on mass-table data cells. Each page's 466 data cells retains
+its exact original text; section designations, sizes, decimals and mass values
+remain unchanged. Table headings and explanatory prose remain translatable,
+with narrow inline exclusions for numeric tokens, unit symbols and existing
+technical abbreviations such as SHS/RHS/CHS/PFC/UC/UBP. No CSS rules were added.
+
+The homepage additionally protects numeric inputs, unit selectors, the section
+designation selector and all seven numeric result containers (including their
+unit symbols). Its 36 formerly implicit static option values are now explicit
+and equal to their original English values. Material/bar-form display labels
+can translate without changing the density keys, bar-form switch values or unit
+conversion keys. Dynamic section options already use explicit dataset values;
+protecting their parent designation selector covers newly generated options.
+
+No formula, dataset, result formatting, validation, analytics event, form or
+calculator JavaScript changed. `script.js`, `style.css` and `dataset.json` are
+byte-identical to the pre-task snapshot. Complete heads of all five HTML pages
+are also byte-identical: titles, descriptions, social/schema metadata,
+canonical URLs and tracking tags were preserved.
+
+Removing only the new translation attributes/classes, inline protection spans
+and formerly implicit option values restores each original HTML file exactly.
+This verifies that English visible wording, links, IDs, table data, headings and
+layout markup were preserved. No unrelated content correction was included.
+
+### Automated verification
+
+- `node --test tests/*.test.cjs`: 19 passed, 0 failed. This includes all 10
+  existing calculator/analytics/navigation tests and 9 new translation tests.
+- `tests/language-routing.test.cjs`: all 225 configured language/page routing
+  combinations (45 codes by five pages). English bypasses; all 44 target codes
+  preserve the source URL, query and fragment in Google's existing entry URL.
+  Non-English cases also exercise rejection and the stored English preference.
+- Additional routing tests cover preference persistence across all five pages,
+  script/region variants, unsupported ordered preferences, legacy dismissal,
+  malformed records, local/session/getter failures, proxy hosts, repeated
+  execution, page cooldown/expiry, offline, prompt/navigation failures and file
+  URLs. No calls to Google are made by these tests.
+- `tests/translation-protection.test.cjs`: shared script inclusion on all five
+  pages, every table cell protected, no blanket body exclusion, stable static
+  options, protected inputs/units/results and simulated translated display
+  labels with original calculator values.
+- Calculation samples: 1000 by 10 by 1000 mm mild-steel rectangular material
+  returns 78.500 kg / 0.079 t; 10 mm solid bars, 1000 mm long, return 0.617 kg
+  round, 0.785 kg square and 0.510 kg hexagonal. Every designation in each
+  existing linear Sections dataset family returns its original value in kg/m.
+  These verify unchanged computation, not independent certification of table
+  accuracy. Existing non-linear unit-label issues remain outside this change.
+- `node --check lang-detect.js`, `node --check script.js` and
+  `git -c core.whitespace=cr-at-eol diff --check`: passed. Existing committed
+  CRLF line endings are recognised; no new tooling/dependencies were added.
+
+### Real browser checks - verified versus limited
+
+Local unpublished pages were served temporarily on localhost. Chrome's existing
+built-in Google Translate controls were used for a diagnostic French translation
+of the modified homepage and glossary. This uses Google translation with the new
+markup; it is NOT the same end-to-end entry mechanism as the site's proxy URL.
+No browser language setting, site selector or translation service was added.
+
+Verified on the modified local HTML:
+
+- Desktop: entered 1000/10/1000 mm and calculated 78.500 kg, 0.079 t and
+  173.063 lbs. After French translation, material labels displayed "acier doux"
+  and the Calculate button displayed "Calculer"; recalculating returned the
+  same values. The protected input numbers and mm units remained unchanged.
+- Mobile emulation: iPhone 16, 393 by 852 CSS pixels. The translated homepage
+  retained those values/units and recalculated successfully with French labels.
+  Existing responsive styling was retained; longer translated labels can wrap.
+- Local glossary Channels: French heading/prose translated; designation
+  "100 x 50 x 11", value "10.6", PFC and kg/m remained intact. Checked desktop
+  and mobile presentations and reselecting the translated index fragment.
+  This is a representative technical-preservation check, not a language-quality
+  certification for all glossary entries or all configured languages.
+
+Separate existing-proxy smoke checks:
+
+- The production homepage rendered in French through
+  translate.google.com -> kilometrics-net.translate.goog on desktop.
+- The production glossary proxy rendered French at mobile width with retained
+  translation parameters. A subsequent mobile interaction displayed Google's
+  unsupported-form notice; a complete proxy navigation journey was not verified.
+- These production responses do not establish that the local changed script and
+  protection markup are deployed. No deployment was performed for testing.
+- The full modified proxy flow cannot be certified before publication: Google's
+  remote website proxy cannot fetch private localhost. Proxy-side errors and
+  Google UI handling are outside the local script's control. Prior audit rate
+  limits remain relevant, but no new 429 claim is made for these browser checks.
+- No Arabic/RTL, Indic, Chinese or full 44-language rendered test pass is claimed.
+  Those live linguistic/layout checks remain follow-up review items. Routing
+  coverage for their configured codes is automated and passed.
+
+Closed the test tab/DevTools and stopped the temporary local server. The
+comparison snapshot was removed after preservation verification.
+
+### Outstanding and unrelated issues - not fixed
+
+- Google proxy views remain unsuitable as indexable language versions; no
+  hreflang or canonical workaround was attempted. This is still visitor
+  translation, not a multilingual SEO page architecture.
+- External proxy error screens cannot be auto-detected after navigation.
+  Persistence across Google's origin and unavailable storage remains limited.
+- The existing confirmation sentence is English, and no visible reset or
+  selector was introduced. Stored explicit preferences take precedence until
+  their storage is cleared; legacy dismissals retain their existing effect.
+- Google translation still makes terminology/branding mistakes: the diagnostic
+  French view translated "Kilometrics" as "Kilomètres" and interpreted some
+  flat/sheet wording as fabric. Existing source wording was not edited; a
+  reviewed technical translation remains a separate task.
+- Previously recorded Privacy policy inconsistency, About accuracy, missing
+  glossary search, robots.txt/sitemap housekeeping, table provenance and
+  non-linear Sections unit-label findings remain open. No unrelated repairs.
+
+Files changed: `lang-detect.js`, all five existing HTML pages, the two new test
+files and this document. No new visible controls, stylesheet changes, paid
+services, dependencies, language pages, canonical/SEO changes or deployment.
